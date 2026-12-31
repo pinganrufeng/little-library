@@ -1,0 +1,30 @@
+# Puts a new version on the download page. It only runs when the owner presses "Run workflow".
+# The install files wait in the branch "files"; the big ones are in pieces there.
+name: Publish
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: files
+      - name: Put the pieces together and check every file
+        run: |
+          cat Little-Library-Setup.exe.0* > Little-Library-Setup.exe
+          sha256sum -c sums.txt
+      - name: The voices, once
+        run: |
+          gh release view voice-1 >/dev/null 2>&1 || gh release create voice-1 voice/*.onnx --target main --latest=false --title "Voices" --notes "The app fetches these by itself. Supertonic 2 by Supertone (OpenRAIL-M, weights stored as 8-bit numbers) and Chaowen for Piper (CC0). See LICENSES.md."
+      - name: The app
+        run: |
+          v=v$(jq -r .version latest.json)
+          jq -r '.notes.en, "", .notes.zh' latest.json > notes.md
+          files="Little-Library-Setup.exe Little-Library.apk Little-Library-older-phones.apk latest.json"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v is already out"; else gh release create "$v" $files --target main --latest --title "小书 Little Library ${v#v}" --notes-file notes.md; fi
