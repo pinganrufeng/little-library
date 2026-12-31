@@ -1,24 +1,24 @@
 {
- "version": "1.3.0",
+ "version": "1.3.1",
  "notes": {
-  "en": "A faster natural voice, and updates from inside the app.",
-  "zh": "更快的自然声音，还能在应用里直接更新。"
+  "en": "On Android, updates now come through your browser.",
+  "zh": "安卓版现在通过浏览器更新。"
  },
  "windows": {
-  "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.0/Little-Library-Setup.exe",
-  "size": 193759499,
-  "sha256": "064d27de99dbee3a4a4a6039d03d4be5b5054aeaedf779f25e4b3402f93a6c5f"
+  "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.1/Little-Library-Setup.exe",
+  "size": 193724511,
+  "sha256": "59d4779ca6ad479fe30a5b313cb73baf603ffb416739725990012353a9c68925"
  },
  "android": {
   "arm64": {
-   "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.0/Little-Library.apk",
-   "size": 16843651,
-   "sha256": "8baa5f971a4c023cd568a9c5e5eb01ec564da4aa72f04ac454356dc04b41db59"
+   "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.1/Little-Library.apk",
+   "size": 16843075,
+   "sha256": "aa00a349b42400a53df1db52e8d71255bce20fdaf9bfc2cbeaf5da930e57110b"
   },
   "arm": {
-   "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.0/Little-Library-older-phones.apk",
-   "size": 15591831,
-   "sha256": "fbf61fd4490c9b3cbea4ded35cd953d8fef23e388dc1ed5723ac831a61cde2f4"
+   "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.1/Little-Library-older-phones.apk",
+   "size": 15591255,
+   "sha256": "8a35dcad68e274a4b81b248442c996338e37370bbaed811254247298b3c4b960"
   }
  }
 }
