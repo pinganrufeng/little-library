@@ -36,7 +36,7 @@ node scripts/voices.js   # the voice models, 85 MB
 npm start                # run it on a computer
 ```
 
-- Windows installer: `npx electron-builder --win dir --x64`, then `makensis -DVER=1.3.0 build/setup.nsi`
+- Windows installer: `npx electron-builder --win dir --x64`, then `makensis -DVER=1.3.1 build/setup.nsi`
 - Android: `gradle assembleRelease` in `android/`, with your own key in `KEYFILE` and `KEYPASS`
 
 The code is under the [MIT licence](LICENSE). The voices and libraries have their own licences: see [LICENSES.md](LICENSES.md). The English voice, Supertonic 2, comes with [rules on use](LICENSE-Supertonic.txt).

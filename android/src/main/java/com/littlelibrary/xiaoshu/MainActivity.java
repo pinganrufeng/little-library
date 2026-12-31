@@ -2,9 +2,7 @@ package com.littlelibrary.xiaoshu;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.PendingIntent;
 import android.content.*;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
@@ -29,7 +27,7 @@ public class MainActivity extends Activity {
     private static final List<String> BOOKS = Arrays.asList("epub", "pdf", "txt", "md", "html", "htm", "xhtml", "docx");
     private static MainActivity live;
 
-    private WebView web, paper; private Speech speech; private Voice natural; private final Fetch update = new Fetch();  private TextToSpeech plain; private boolean plainReady;
+    private WebView web, paper; private Speech speech; private Voice natural;   private TextToSpeech plain; private boolean plainReady;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService files = Executors.newSingleThreadExecutor(), voice = Executors.newSingleThreadExecutor(), net = Executors.newSingleThreadExecutor();
     private final Map<String, byte[]> sounds = new ConcurrentHashMap<>(); private final Set<String> audio = ConcurrentHashMap.newKeySet();
@@ -51,7 +49,7 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME + "index.html"); called(getIntent());
     }
     private boolean read, pageReady; // opened from a reminder
-    private void called(Intent i) { if (i != null && "installing".equals(i.getAction())) { installing(i); return; } if (i == null || !"read".equals(i.getAction())) return; i.setAction(null); Bell.quiet(this); read = true; if (pageReady) start(); }
+    private void called(Intent i) { if (i == null || !"read".equals(i.getAction())) return; i.setAction(null); Bell.quiet(this); read = true; if (pageReady) start(); }
     private void start() { if (read) { read = false; js("hostEvent('remind','read')"); } }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); called(i); }
     private int bellAsk = -1; // the page is waiting to hear if reminders may ring
@@ -61,7 +59,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() { super.onStop(); web.evaluateJavascript("window.hostSave && hostSave()", null); }
     @Override protected void onDestroy() {
         if (live == this) live = null; stopService(new Intent(this, PlayService.class)); if (plain != null) plain.shutdown();
-        web.destroy(); files.shutdown(); natural.fetch.stop = update.stop = true; net.shutdownNow(); voice.execute(speech::close); voice.shutdown(); super.onDestroy();
+        web.destroy(); files.shutdown(); natural.fetch.stop = true; net.shutdownNow(); voice.execute(speech::close); voice.shutdown(); super.onDestroy();
     }
     static void press(String what) { MainActivity a = live; if (a != null) a.main.post(() -> a.js("window.hostPress && hostPress(" + JSONObject.quote(what) + ")")); }
     private void js(String code) { main.post(() -> { if (!isDestroyed()) web.evaluateJavascript(code, null); }); }
@@ -139,18 +137,6 @@ public class MainActivity extends Activity {
         HttpURLConnection c = (HttpURLConnection) new URL(Fetch.PAGE + "latest/download/latest.json").openConnection(); c.setConnectTimeout(20000); c.setReadTimeout(30000); c.setUseCaches(false);
         try { if (c.getResponseCode() != 200) throw new IOException("site " + c.getResponseCode()); return new JSONObject(new String(Files.read(c.getInputStream()), StandardCharsets.UTF_8)); } finally { c.disconnect(); }
     }
-    private void install(File f) throws IOException { // Android checks that it comes from the same maker, then asks the person
-        PackageInstaller i = getPackageManager().getPackageInstaller(); PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL); p.setAppPackageName(getPackageName()); p.setSize(f.length()); int id = i.createSession(p);
-        try (PackageInstaller.Session s = i.openSession(id)) {
-            try (InputStream in = new FileInputStream(f); OutputStream o = s.openWrite("app", 0, f.length())) { Files.copy(in, o, null); s.fsync(o); }
-            Intent back = new Intent(this, MainActivity.class).setAction("installing"); s.commit(PendingIntent.getActivity(this, 7, back, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
-        }
-    }
-    private void installing(Intent i) {
-        int s = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE); if (s == PackageInstaller.STATUS_SUCCESS) return;
-        if (s == PackageInstaller.STATUS_PENDING_USER_ACTION) { Intent ask = i.getParcelableExtra(Intent.EXTRA_INTENT); if (ask != null) startActivity(ask); return; }
-        String m = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE); js("hostEvent('updateFailed'," + JSONObject.quote(s == PackageInstaller.STATUS_FAILURE_ABORTED ? "" : m == null ? "error " + s : m) + ")");
-    }
 
     /* ---------- what the page may ask for ---------- */
     private final class Bridge {
@@ -191,9 +177,8 @@ public class MainActivity extends Activity {
                 case "voiceInfo": ok(n, new JSONObject().put("en", natural.have("en")).put("zh", natural.have("zh"))); break;
                 case "getVoice": natural.get(a.getString(0), slowly("voice")); ok(n, true); break;
                 case "checkUpdate": ok(n, news()); break;
-                case "getUpdate": {
-                    JSONObject u = news().getJSONObject("android").getJSONObject(Build.SUPPORTED_ABIS[0].equals("arm64-v8a") ? "arm64" : "arm"); File f = new File(getCacheDir(), "update/new.apk");
-                    update.get(u.getString("url"), u.getLong("size"), u.getString("sha256"), f, slowly("update")); install(f); ok(n, true); break; }
+                case "getUpdate": { // the browser fetches it and Android installs it, so this app needs no right to install others
+                    String u = news().getJSONObject("android").getJSONObject(Build.SUPPORTED_ABIS[0].equals("arm64-v8a") ? "arm64" : "arm").getString("url"); if (!u.startsWith(Fetch.PAGE)) throw new IOException("url"); main.post(() -> open(u)); ok(n, "browser"); break; }
                 case "store": Files.write(cached(a.getString(0)), Base64.decode(a.getString(1), Base64.DEFAULT)); ok(n, true); break;
                 case "saveAudio": { JSONArray l = a.getJSONArray(1); save(n, a.getString(0) + ".mp3", "audio/mpeg", o -> { for (int i = 0; i < l.length(); i++) o.write(Files.read(cached(l.getString(i)))); }); break; }
                 case "exportAll": save(n, "little-library-backup.json", "application/json", o -> o.write(a.getString(0).getBytes(StandardCharsets.UTF_8))); break;
