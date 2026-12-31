@@ -1,0 +1,9 @@
+node_modules/
+dist/
+android/build/
+android/.gradle/
+local.properties
+res/voice/*.onnx
+*.jks
+*.keystore
+pass*.txt

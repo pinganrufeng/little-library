@@ -1,0 +1,20 @@
+plugins { id "com.android.application" version "8.7.3" }
+def version = new groovy.json.JsonSlurper().parse(file("../package.json")).version as String
+def (major, minor, patch) = version.tokenize(".")*.toInteger()
+android {
+    namespace "com.littlelibrary.xiaoshu"
+    compileSdk 35
+    buildToolsVersion "35.0.1"
+    defaultConfig { applicationId "com.littlelibrary.xiaoshu"; minSdk 26; targetSdk 34; versionName version; versionCode major * 10000 + minor * 100 + patch }
+    // one file for phones (arm64), one for old 32-bit phones, one for the emulator
+    splits { abi { enable true; reset(); include "arm64-v8a", "armeabi-v7a", "x86_64"; universalApk false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs { release { if (System.getenv("KEYFILE")) { storeFile file(System.getenv("KEYFILE")); storePassword System.getenv("KEYPASS"); keyAlias "xiaoshu"; keyPassword System.getenv("KEYPASS") } } }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    sourceSets { main { assets.srcDirs = ["build/pages"] } }
+    packaging { jniLibs { useLegacyPackaging true } }
+    lint { checkReleaseBuilds false }
+}
+tasks.register("pages", Exec) { commandLine "./pages.sh", "build/pages" }
+preBuild.dependsOn "pages"
+dependencies { implementation "com.microsoft.onnxruntime:onnxruntime-android:1.31.1" }

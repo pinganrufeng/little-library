@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><title>小书 Little Library</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body>
+<div id="splash" hidden></div>
+<div id="app"><header id="bar"></header><main id="main"></main></div>
+<div id="player" hidden></div>
+<button id="fab" hidden></button><section id="note" hidden></section>
+<div id="side" hidden><div class="veil" data-do="unside"></div><nav></nav></div>
+<div id="sheet" hidden><div class="veil" data-do="away"></div><section role="dialog" aria-modal="true"></section></div>
+<div id="pop" hidden></div><div id="busy" hidden><div class="ring"></div><p></p></div><div id="toast" role="status" hidden></div>
+<script src="jszip/jszip.min.js"></script><script src="plan.js"></script><script src="parse.js"></script><script src="app.js"></script>
+</body></html>
