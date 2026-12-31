@@ -1,0 +1,24 @@
+{
+ "version": "1.3.0",
+ "notes": {
+  "en": "A faster natural voice, and updates from inside the app.",
+  "zh": "更快的自然声音，还能在应用里直接更新。"
+ },
+ "windows": {
+  "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.0/Little-Library-Setup.exe",
+  "size": 193759499,
+  "sha256": "064d27de99dbee3a4a4a6039d03d4be5b5054aeaedf779f25e4b3402f93a6c5f"
+ },
+ "android": {
+  "arm64": {
+   "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.0/Little-Library.apk",
+   "size": 16843651,
+   "sha256": "8baa5f971a4c023cd568a9c5e5eb01ec564da4aa72f04ac454356dc04b41db59"
+  },
+  "arm": {
+   "url": "https://github.com/pinganrufeng/little-library/releases/download/v1.3.0/Little-Library-older-phones.apk",
+   "size": 15591831,
+   "sha256": "fbf61fd4490c9b3cbea4ded35cd953d8fef23e388dc1ed5723ac831a61cde2f4"
+  }
+ }
+}
