@@ -65,3 +65,5 @@ body.reading #player{border-radius:22px;bottom:8px;box-shadow:none}
 @media(max-width:860px){.tiles,.stats{grid-template-columns:1fr 1fr}.spread{grid-template-columns:1fr;min-height:420px}.leaf+.leaf{display:none}.plank{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}}
 @media(max-width:620px){#sheet{padding:0;place-items:end stretch}#sheet section{width:100%;border-radius:28px 28px 0 0;padding:20px 18px}.leaf{padding:24px 20px}body.playing #app{padding-bottom:100px}#bar{gap:9px}#bar h1{font-size:18px}.two,.book{grid-template-columns:minmax(0,1fr)}.two.keep{grid-template-columns:1fr 1fr}.cover{width:150px}#app{padding-inline:14px}.shelf{padding:14px 10px 0}#note{right:10px;bottom:10px}.months div{grid-template-columns:40px repeat(31,minmax(0,1fr));gap:2px}.months{gap:3px}.months i{border-radius:3px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition:none!important}}
+
+.slide{display:flex;align-items:center;gap:14px;margin:18px 0}.slide input{flex:1;min-width:0;height:44px;accent-color:#8a4dff}.slide .rnd{font-size:24px;font-weight:700}#sv{float:right}
